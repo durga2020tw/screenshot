@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>香菇老師的作品截圖小幫手</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#402a29;--soft:#69524b;--line:#e6d5b0;--red:#c72931;--yellow:#ffda59;--green:#186657}
+body{margin:0;color:var(--ink);background:#fff8e6;font:18px/1.55 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,2.6vw,28px);font-weight:900}h2{font-size:22px;display:flex;align-items:center;gap:10px}
+small{font-size:16px;color:var(--soft)}
+header{background:#ffdf72;border-bottom:3px solid var(--ink);padding:10px 0}
+main,.wrap{width:min(1280px,95%);margin:auto}
+.row,.wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.push{margin-left:auto}
+button,input[type=text]{font:inherit;color:var(--ink);border:2px solid var(--ink);border-radius:14px;min-height:54px;padding:8px 18px;background:#fffdf9}
+button{font-weight:800;cursor:pointer;box-shadow:0 3px var(--ink)}
+button:hover:not(:disabled){filter:brightness(.96)}
+button:active:not(:disabled){box-shadow:none;transform:translateY(3px)}
+button:disabled{cursor:default;opacity:.45;box-shadow:none}
+button:focus-visible,input:focus-visible,img:focus-visible{outline:4px solid #2b7bd6;outline-offset:2px}
+.red{background:var(--red);color:#fff}.yellow{background:var(--yellow)}.green{background:var(--green);color:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;margin:18px 0}
+section,aside,dialog{min-width:0;background:#fffefa;border:2px solid var(--ink);border-radius:20px;padding:18px}
+aside{display:flex;flex-direction:column;gap:14px}
+b.num{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;font-size:20px}
+.zone{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;height:clamp(300px,52vh,600px);margin:14px 0;background:#213743;border-radius:13px;position:relative;overflow:hidden;isolation:isolate}
+#intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;background:linear-gradient(#a9e5f7,#ecfbf6)}
+#intro strong{display:block;font-size:26px}
+canvas{image-rendering:pixelated}#intro div canvas{display:block;margin:0 auto 10px}
+#grass{position:absolute;bottom:0;left:0;width:100%;height:36px}
+#screen{position:relative;overflow:hidden;touch-action:none;user-select:none}
+video,#still{width:100%;height:100%;display:block;pointer-events:none}
+#crop{position:absolute;pointer-events:none;outline:3px solid #ffde42;outline-offset:-3px;box-shadow:0 0 0 4000px #081420af}
+#crop i{position:absolute;width:22px;height:22px;background:#ffdf42;border:2px solid var(--ink);border-radius:5px}
+#crop i:nth-child(1){left:0;top:0}#crop i:nth-child(2){right:0;top:0}#crop i:nth-child(3){left:0;bottom:0}#crop i:nth-child(4){right:0;bottom:0}
+#crop.all i{display:none}
+#count{position:absolute;font:bold 110px system-ui;color:#fff;background:#40171ed9;padding:4px 48px;border-radius:24px;pointer-events:none}
+.group{display:grid;gap:8px}.group>span{font-weight:800}
+.choice{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.choice button{padding:6px 2px;box-shadow:none}.choice .chosen{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--ink)}
+#msg{padding:10px 14px;background:#fff2cb;border-radius:12px;font-size:17px}
+#shoot{font-size:28px;min-height:84px;margin-top:auto}
+#retry{padding:12px;border:2px solid var(--red);border-radius:14px;display:grid;gap:8px}
+#live{font-weight:800;color:var(--red)}
+.albumbar{margin-top:14px}.albumbar label{font-weight:800}#zipname{width:min(300px,100%)}
+#empty{margin-top:14px;padding:26px;text-align:center;border:2px dashed var(--line);border-radius:14px;color:var(--soft)}
+#store{margin-top:10px}#store.bad{color:var(--red);font-weight:800}
+#album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px;margin-top:16px}
+article{display:grid;gap:8px;align-content:start;background:#fff6dd;border:2px solid var(--line);border-radius:16px;padding:12px}
+article.selected{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}article.over{border-color:#2b7bd6;box-shadow:0 0 0 3px #2b7bd6}article.moving{opacity:.45}
+article img{width:100%;aspect-ratio:4/3;background:#263942;object-fit:contain;border-radius:10px;cursor:grab;display:block}
+article input[type=text]{width:100%;min-height:48px;padding:6px 12px}
+article small{overflow-wrap:anywhere}
+.btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+article button{min-height:48px;padding:4px 2px;font-size:17px;box-shadow:none}
+dialog{max-width:94vw;max-height:94vh}dialog::backdrop{background:#112634cc}dialog img{max-height:72vh;max-width:86vw;display:block;margin:14px auto 0}
+#fn{overflow-wrap:anywhere;min-width:0}
+#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:14px 24px;background:#342422;color:#fff;border-radius:14px;pointer-events:none;z-index:10;text-align:center;width:max-content;max-width:94%}#notice:empty{display:none}
+.drop{outline:5px dashed #db5629}
+details{margin-top:14px}summary{cursor:pointer;font-weight:800;padding:6px 0}details p{margin:8px 0}
+footer{text-align:center;margin:20px 0;color:var(--soft)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);gap:14px;margin:14px 0}section,aside{padding:14px}.zone{height:300px}header small{display:none}#source>.row:last-of-type button{flex:1 1 100%}}
+</style>
+<header><div class="wrap"><canvas id="logo" width="48" height="48"></canvas><h1>香菇老師的作品截圖小幫手</h1><small class="push">圖片只留在這台電腦，不會上傳</small></div></header>
+<main><div class="layout"><section id="source">
+<div class="row"><h2><b class="num">1</b>選擇畫面</h2><span class="push" id="live"></span><button id="stop" hidden>停止分享</button></div>
+<div class="zone"><div id="intro"><div><canvas id="art" width="196" height="84"></canvas><strong>幫你的作品拍張照！</strong><p>按下面的黃色按鈕，選你的遊戲視窗<br>也可以把圖片拖進來，或按 Ctrl + V 貼上</p></div><canvas id="grass" width="400" height="18"></canvas></div>
+<div id="screen" hidden><video muted autoplay playsinline hidden></video><canvas id="still" hidden></canvas><div id="crop"><i></i><i></i><i></i><i></i></div></div><div id="count" hidden></div></div>
+<div class="row"><button id="share" class="yellow">選擇遊戲視窗</button><button id="open">開啟圖片</button><button id="batch">一次加入多張圖</button></div>
+<input id="file" type="file" accept="image/*" hidden><input id="files" type="file" accept="image/*" multiple hidden>
+<details><summary>第一次使用？看操作提示</summary><p>用電腦版 Chrome 或 Edge 開啟遊戲，按「選擇遊戲視窗」，只分享遊戲的分頁或視窗。拍照時遊戲要開著，不要縮到最小。拍完請按「停止分享」。</p><p>黃框裡面亮的部分就是會拍到的範圍。按住框的中間可以移動，拉四個黃色角落可以改大小，也可以按「重新畫框」自己畫一個。</p><p>無法分享時，按 Windows + Shift + S 框選畫面，回到這裡按 Ctrl + V。手機和平板可以直接開啟相簿圖片。「一次加入多張圖」會保留整張圖，直接放進相簿。</p></details>
+</section><aside><h2><b class="num">2</b>框好再拍照</h2>
+<div class="group"><span>要拍哪裡</span><div class="choice"><button data-mode="4">舞台 4:3</button><button data-mode="free">自由框</button><button data-mode="all">整張</button></div><button id="redraw">重新畫框</button></div>
+<div id="msg" role="status"></div>
+<div class="group"><span>拍照倒數</span><div class="choice"><button data-delay="0">不用</button><button data-delay="3">3 秒</button><button data-delay="5">5 秒</button></div></div>
+<div id="retry" hidden><span>正在重拍 <b></b></span><button id="cancel">不重拍了</button></div>
+<button id="shoot" class="red" disabled>拍照</button></aside></div>
+<section><div class="row"><h2><b class="num">3</b>我的作品相簿</h2><strong id="total"></strong><button id="clear" class="push" disabled>清空相簿</button></div>
+<div class="row albumbar"><label for="zipname">作品集名稱</label><input type="text" id="zipname" maxlength="40" placeholder="我的作品" autocomplete="off"><button id="zip" class="green" disabled>下載全部圖片 ZIP</button></div>
+<p id="store"><small></small></p>
+<p id="empty">拍好的圖片會放在這裡，想拍幾張都可以。</p><div id="album"></div></section>
+<footer>分享前檢查圖片，別讓帳號或私人訊息入鏡。</footer></main>
+<dialog><div class="row"><strong id="fn"></strong><button class="push" onclick="this.closest('dialog').close()">關閉</button></div><img alt="放大預覽"></dialog><div role="status" id="notice"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),on=(id,f)=>$('#'+id).onclick=f;
+function mushroom(c,x,y,s,gold=false){
+let pal={o:'#482537',r:gold?'#ffbd26':'#ee4139',d:gold?'#db7824':'#b72236',w:'#fff9da',b:'#f6bd78',p:'#ff9482'};
+['.....oooooo.....','...oorrrrrroo...','..orrwwwrrrrro..','.orrrwwwrrrwwro.','.orrrrwrrrrwwro.','orwwrrrrrrrrrrro','orwwrrrrwwrrrdro','orrrrrrrwwrrdddo','oddddddddddddddo','.ooooobbbbooooo.','....owwwwwwo....','...owwowwowwo...','...owwowwowwo...','...opwwwwwwpo...','....obwwwwbo....','.....oooooo.....'].forEach((a,j)=>[...a].forEach((v,i)=>{if(pal[v]){c.fillStyle=pal[v];c.fillRect(x+i*s,y+j*s,s,s)}}))}
+mushroom($('#logo').getContext('2d'),0,0,3);
+let art=$('#art').getContext('2d');mushroom(art,66,8,4);mushroom(art,132,39,2,true);mushroom(art,32,39,2,true);
+for(let [x,y] of [[25,20],[161,10],[176,48],[52,4]]){art.fillStyle='#ee9325';art.fillRect(x-6,y+5,16,4);art.fillRect(x,y,4,15)}
+let grass=$('#grass').getContext('2d');for(let i=0;i<400;i+=4){grass.fillStyle='#68ab5c';grass.fillRect(i,4+i%3,4,15);grass.fillStyle='#a5d765';grass.fillRect(i,i%5,4,5);grass.fillStyle='#b9754c';grass.fillRect(i,10+i%3,4,9)}
+
+const video=$('video'),still=$('#still'),screenEl=$('#screen'),crop=$('#crop'),zone=$('.zone'),shoot=$('#shoot'),albumEl=$('#album');
+let stream=null,w=0,h=0,box=null,drag=null,armed=false,delay=0,items=[],retry=null,busy=false,counting=false,clock,nt,session=0;
+// 分享視窗和開啟圖片各記各的框，互不影響
+const modes={live:'4',img:'all'},frames=new Map();
+const kind=()=>stream||!w?'live':'img',mode=()=>modes[kind()],frameKey=()=>[kind(),mode(),w,h].join();
+function note(s){clearTimeout(nt);$('#notice').textContent=s;nt=setTimeout(()=>$('#notice').textContent='',3800)}
+
+/* ---- 自動保存在這台電腦 ---- */
+let pending=0,saveFailed=false,dirty=false;
+const db=new Promise((ok,no)=>{let r=indexedDB.open('mushroom-shots',1);r.onupgradeneeded=()=>{r.result.createObjectStore('pics',{keyPath:'id'});r.result.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function store(work){pending++;try{let d=await db;await new Promise((ok,no)=>{let t=d.transaction(['pics','meta'],'readwrite');t.oncomplete=ok;t.onabort=()=>no(t.error);work(t.objectStore('pics'),t.objectStore('meta'))})}catch{saveFailed=true}finally{pending--;status()}}
+const record=({id,name,blob})=>({id,name,blob});
+const saveOrder=meta=>meta.put(items.map(v=>v.id),'order');
+const savePic=v=>store((pics,meta)=>{pics.put(record(v));saveOrder(meta)});
+function status(){let p=$('#store');p.className=saveFailed?'bad':'';p.firstChild.textContent=saveFailed?'這個瀏覽器無法自動保存，關閉前記得先下載！':'照片會自動保存在這台電腦的瀏覽器，重新整理也不會不見。共用電腦用完請下載，再清空相簿。'}
+async function restore(){try{let d=await db,t=d.transaction(['pics','meta']),get=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+let [pics,order,zipName]=await Promise.all([get(t.objectStore('pics').getAll()),get(t.objectStore('meta').get('order')),get(t.objectStore('meta').get('zip'))]);
+let rank=new Map((order||[]).map((id,i)=>[id,i]));pics.sort((a,b)=>(rank.get(a.id)??1e9)-(rank.get(b.id)??1e9)||(a.id<b.id?-1:1));
+items=[...pics.map(p=>make(p.blob,p.name,p.id)),...items];if(zipName&&!$('#zipname').value)$('#zipname').value=zipName}catch{saveFailed=true}status();album()}
+
+/* ---- 畫面與拍照框 ---- */
+function sync(){let live=!!stream,m=mode();$('#live').textContent=live?'分享中':w?'圖片預覽':'';$('#stop').hidden=!live;$('#intro').hidden=!!w;screenEl.hidden=!w;video.hidden=!live;still.hidden=live||!w;
+shoot.disabled=busy||!w;shoot.textContent=counting?'取消倒數':retry?'重新拍照':'拍照';
+$('#redraw').disabled=!w||m==='all'||counting;$('#redraw').classList.toggle('yellow',armed);crop.className=m==='all'?'all':'';
+$('#retry').hidden=!retry;if(retry)$('#retry b').textContent=nameOf(items.indexOf(retry));
+$$('[data-mode]').forEach(e=>{let c=e.dataset.mode===m;e.classList.toggle('chosen',c);e.setAttribute('aria-pressed',c);e.disabled=counting});
+$$('[data-delay]').forEach(e=>{let c=+e.dataset.delay===delay;e.classList.toggle('chosen',c);e.setAttribute('aria-pressed',c);e.disabled=counting||!!w&&!live});
+$('#msg').textContent=!w?'先在左邊選畫面，再把想拍的地方框起來。':m==='all'?'會拍下整張畫面。':armed?'在畫面上按住，從左上角拖到右下角。':full()?'在畫面上拖一個框，或拉黃色角落改大小。':'拖框的中間可以移動，拉黃色角落改大小。'}
+const full=()=>box&&box[2]===w&&box[3]===h;
+function fit(){if(!w)return;let s=Math.min(zone.clientWidth/w,zone.clientHeight/h);screenEl.style.width=w*s+'px';screenEl.style.height=h*s+'px';show()}
+new ResizeObserver(()=>requestAnimationFrame(fit)).observe(zone);
+function show(){if(!box)return;let [x,y,a,b]=box;Object.assign(crop.style,{left:x/w*100+'%',top:y/h*100+'%',width:a/w*100+'%',height:b/h*100+'%'})}
+function useFrame(){if(!w)return;armed=false;let four=mode()==='4',a=four?Math.min(w,h*4/3):w,b=four?a*.75:h;box=(mode()!=='all'&&frames.get(frameKey()))||[(w-a)/2,(h-b)/2,a,b];show()}
+$$('[data-mode]').forEach(b=>b.onclick=()=>{modes[kind()]=b.dataset.mode;useFrame();sync()});
+$$('[data-delay]').forEach(b=>b.onclick=()=>{delay=+b.dataset.delay;sync()});
+on('redraw',()=>{armed=!armed;sync()});
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function pos(e){let r=screenEl.getBoundingClientRect();return [clamp((e.clientX-r.left)*w/r.width,0,w),clamp((e.clientY-r.top)*h/r.height,0,h)]}
+function hit(x,y){let [l,t,a,b]=box;if(armed)return {act:'draw'};let m=Math.min(30*w/screenEl.clientWidth,Math.max(a,b)/3);
+for(let [cx,cy,ax,ay] of [[l,t,l+a,t+b],[l+a,t,l,t+b],[l,t+b,l+a,t],[l+a,t+b,l,t]])if(Math.abs(x-cx)<m&&Math.abs(y-cy)<m)return {act:'size',ax,ay,cur:(cx<ax)===(cy<ay)?'nwse-resize':'nesw-resize'};
+return {act:!full()&&x>l&&x<l+a&&y>t&&y<t+b?'move':'draw'}}
+screenEl.onpointerdown=e=>{if(counting||!w||mode()==='all'||e.button)return;let [x,y]=pos(e),k=hit(x,y);drag={...k,x:k.ax??x,y:k.ay??y,old:box};screenEl.setPointerCapture(e.pointerId)};
+screenEl.onpointermove=e=>{if(!w)return;let [x,y]=pos(e);if(!drag){let k=mode()==='all'||counting?{}:hit(x,y);screenEl.style.cursor=k.cur||{move:'move',draw:'crosshair'}[k.act]||'default';return}
+let {x:u,y:v,act,old:[l,t,a,b]}=drag;
+if(act==='move')box=[clamp(l+x-u,0,w-a),clamp(t+y-v,0,h-b),a,b];else{let A=Math.abs(x-u),B=Math.abs(y-v);if(mode()==='4'){A=Math.min(Math.max(A,B*4/3),x<u?u:w-u,(y<v?v:h-v)*4/3);B=A*.75}if(A>=12&&B>=12)box=[x<u?u-A:u,y<v?v-B:v,A,B]}show()};
+screenEl.onlostpointercapture=()=>{if(drag&&w&&box!==drag.old){armed=false;frames.set(frameKey(),box)}drag=null;sync()};
+function cancel(){clearInterval(clock);counting=false;$('#count').hidden=true;sync()}
+function stop(){session++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;w=h=0;box=drag=null;armed=false;cancel()}
+on('stop',stop);
+function setVideo(){if(!stream||!video.videoWidth)return;w=video.videoWidth;h=video.videoHeight;drag=null;useFrame();sync();fit()}
+video.onresize=()=>{if(stream&&w&&video.videoWidth&&(w!==video.videoWidth||h!==video.videoHeight)){setVideo();note('畫面大小改變了，請確認拍照範圍。')}};
+on('share',async()=>{if(!navigator.mediaDevices?.getDisplayMedia)return note('這裡無法分享視窗，請開啟圖片或貼上截圖。');
+try{let s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false,selfBrowserSurface:'exclude'});stop();stream=s;video.srcObject=s;s.getVideoTracks()[0].onended=()=>{if(stream===s)stop()};await video.play();if(stream===s)setVideo()}catch{note('沒有取得畫面。可以重新選取，或用 Ctrl + V 貼上截圖。')}});
+
+/* ---- 拍照 ---- */
+function png(src,[x,y,a,b]){let c=document.createElement('canvas');c.width=Math.max(1,Math.round(a));c.height=Math.max(1,Math.round(b));c.getContext('2d').drawImage(src,x,y,a,b,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(Error()),'image/png'))}
+let seq=0;const newId=()=>Date.now().toString(36).padStart(9,'0')+'-'+String(seq++).padStart(5,'0')+'-'+Math.random().toString(36).slice(2,6);
+function make(blob,name='',id=newId()){return {id,name,blob,url:URL.createObjectURL(blob)}}
+function put(blob,target){let v=target;if(v&&items.includes(v)){URL.revokeObjectURL(v.url);v.blob=blob;v.url=URL.createObjectURL(blob);retry=null}else items.push(v=make(blob));dirty=true;savePic(v);album()}
+async function take(){if(!w||busy)return;busy=true;sync();let id=session;try{if(stream&&video.readyState<2)throw Error();let target=retry,blob=await png(stream?video:still,box);if(id!==session)return;put(blob,target);zone.animate([{opacity:.25},{opacity:1}],250);note(target?'已換成新的照片！':'拍好了！這是第 '+items.length+' 張')}catch{note('拍照失敗，請重新選擇畫面。')}finally{busy=false;sync()}}
+on('shoot',()=>{if(counting)return cancel();let sec=stream?delay:0;if(!sec)return take();armed=false;counting=true;sync();$('#count').hidden=false;$('#count').textContent=sec;let until=Date.now()+sec*1000;clock=setInterval(()=>{let n=Math.ceil((until-Date.now())/1000);if(n<=0){cancel();take()}else $('#count').textContent=n},150)});
+on('cancel',()=>{retry=null;cancel();album()});
+async function load(files,multi=false){if(busy||!files.length)return;busy=true;cancel();let good=0;try{for(let f of files){try{let b=await createImageBitmap(f);try{if(multi)put(await png(b,[0,0,b.width,b.height]),null);else{stop();still.width=w=b.width;still.height=h=b.height;still.getContext('2d').drawImage(b,0,0);useFrame();sync();fit()}good++}finally{b.close()}}catch{}}}finally{busy=false;sync();note(!good?'無法讀取，請選 PNG 或 JPG 圖片。':multi?'已加入 '+good+' 張圖片'+(files.length>good?'，部分圖片讀取失敗。':''):'已開啟，按「拍照」存入相簿。')}}
+on('open',()=>$('#file').click());on('batch',()=>$('#files').click());
+for(let f of [$('#file'),$('#files')])f.onchange=()=>{load([...f.files],f.multiple);f.value=''};
+document.onpaste=e=>{if(e.target.tagName==='INPUT'&&e.clipboardData.types.includes('text/plain'))return;let f=[...e.clipboardData.files].filter(x=>x.type.startsWith('image/'));if(f.length)load(f,f.length>1)};
+
+/* ---- 相簿 ---- */
+const clean=s=>s.normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'').trim().replace(/\.+$/,'').trim();
+const nameOf=i=>{let n=clean(items[i]?.name||'');return String(i+1).padStart(Math.max(2,String(items.length).length),'0')+(n?'_'+n:'')+'.png'};
+function card(v){let el=document.createElement('article');el.innerHTML='<img tabindex="0" draggable="true" data-a="view"><input type="text" maxlength="40" placeholder="寫上姓名或作品名" aria-label="姓名或作品名" autocomplete="off"><small></small><div class="btns"><button data-a="left">◀ 往前</button><button data-a="right">往後 ▶</button></div><div class="btns"><button data-a="get">下載</button><button data-a="again">重拍</button><button data-a="del">刪除</button></div>';
+let input=el.querySelector('input'),t;input.value=v.name;input.oninput=()=>{v.name=input.value;dirty=true;label();clearTimeout(t);t=setTimeout(()=>{if(items.includes(v))savePic(v)},300)};input.onchange=()=>{clearTimeout(t);if(items.includes(v))savePic(v)};
+let img=el.querySelector('img');img.ondragstart=e=>{moving=v;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');el.classList.add('moving')};img.ondragend=()=>{moving=null;el.classList.remove('moving');overCard(null)};return el}
+function label(){items.forEach((v,i)=>{let q=s=>v.el.querySelector(s),n=nameOf(i);q('small').textContent=retry===v?n+'（等待重拍）':n;q('img').alt='放大 '+n;q('[data-a=left]').disabled=!i;q('[data-a=right]').disabled=i===items.length-1})}
+function album(){let n=items.length;$('#total').textContent=n?'共 '+n+' 張':'';$('#zip').disabled=$('#clear').disabled=!n;$('#empty').hidden=!!n;
+items.forEach((v,i)=>{v.el??=card(v);v.el.classList.toggle('selected',retry===v);let img=v.el.querySelector('img');if(img.src!==v.url)img.src=v.url;if(albumEl.children[i]!==v.el)albumEl.insertBefore(v.el,albumEl.children[i]||null)});
+while(albumEl.children.length>n)albumEl.lastChild.remove();label();sync()}
+function moveTo(v,to){let from=items.indexOf(v);if(from<0||to<0||to>=items.length||from===to)return;items.splice(from,1);items.splice(to,0,v);dirty=true;store((_,meta)=>saveOrder(meta));album()}
+let moving=null;const overCard=el=>$$('article').forEach(a=>a.classList.toggle('over',a===el&&a!==moving?.el));
+document.ondragover=e=>{e.preventDefault();if(moving)overCard(e.target.closest?.('article'));else zone.classList.add('drop')};
+document.ondragleave=()=>zone.classList.remove('drop');
+document.ondrop=e=>{e.preventDefault();zone.classList.remove('drop');if(moving){let i=items.findIndex(v=>v.el===e.target.closest?.('article'));if(i>=0)moveTo(moving,i);return}let f=[...e.dataTransfer.files];load(f,f.length>1)};
+albumEl.onkeydown=e=>{if(e.target.tagName==='IMG'&&e.key==='Enter')e.target.click()};
+albumEl.onclick=e=>{let a=e.target.dataset.a;if(!a||busy)return;let i=items.findIndex(v=>v.el===e.target.closest('article')),v=items[i];if(!v)return;
+if(a==='view'){$('dialog img').src=v.url;$('#fn').textContent=nameOf(i);$('dialog').showModal()}
+if(a==='left'||a==='right'){moveTo(v,i+(a==='left'?-1:1));e.target.focus()}
+if(a==='get')download(v.blob,nameOf(i));
+if(a==='again'){cancel();retry=v;album();$('#source').scrollIntoView({behavior:'smooth'});note('拍下一張時會替換 '+nameOf(i))}
+if(a==='del'&&confirm('刪除 '+nameOf(i)+'？後面的圖片會自動往前編號。')){if(retry===v){retry=null;cancel()}URL.revokeObjectURL(v.url);items.splice(items.indexOf(v),1);store((pics,meta)=>{pics.delete(v.id);saveOrder(meta)});album()}};
+on('clear',()=>{if(!busy&&confirm('確定清空相簿？這台電腦保存的 '+items.length+' 張照片都會刪除，無法復原。')){cancel();items.forEach(v=>URL.revokeObjectURL(v.url));items=[];retry=null;dirty=false;$('#zipname').value='';store((pics,meta)=>{pics.clear();meta.clear()});album()}});
+$('#zipname').oninput=e=>{let s=e.target.value;store((_,meta)=>meta.put(s,'zip'))};
+function download(blob,name){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+
+/* ---- ZIP ---- */
+const lut=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=(i>>>1)^((i&1)?0xedb88320:0);return i});
+async function zip(list){let chunks=[],dir=[],offset=0,len=0,d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),day=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+function record(...values){let out=[];for(let v of values)if(Array.isArray(v)){let x=v[0];out.push(x&255,x>>>8&255,x>>>16&255,x>>>24)}else out.push(v&255,v>>>8&255);return new Uint8Array(out)}
+if(list.length>65535)throw Error();
+// 2048 = 檔名使用 UTF-8，中文名稱解壓縮後才不會變亂碼
+for(let {blob,file} of list){let bytes=new Uint8Array(await blob.arrayBuffer()),crc=-1;for(let b of bytes)crc=lut[(crc^b)&255]^(crc>>>8);let name=new TextEncoder().encode(file),fields=[20,2048,0,time,day,[~crc],[bytes.length],[bytes.length],name.length,0],local=record([0x04034b50],...fields),central=record([0x02014b50],20,...fields,0,0,0,[0],[offset]);chunks.push(local,name,blob);dir.push(central,name);offset+=local.length+name.length+bytes.length;len+=central.length+name.length;if(offset+len>=4294967295)throw Error()}
+return new Blob([...chunks,...dir,record([0x06054b50],0,0,list.length,list.length,[len],[offset],0)],{type:'application/zip'})}
+on('zip',async()=>{if(busy)return;busy=true;$('#zip').textContent='打包中…';sync();try{download(await zip(items.map((v,i)=>({blob:v.blob,file:nameOf(i)}))),(clean($('#zipname').value)||'我的作品')+'.zip');dirty=false;note('請到下載資料夾確認 ZIP，解壓縮後就能看到圖片。')}catch{note('打包失敗，請分別下載圖片。')}finally{busy=false;$('#zip').textContent='下載全部圖片 ZIP';sync()}});
+window.onbeforeunload=e=>{if(items.length&&(pending||saveFailed&&dirty)){e.preventDefault();e.returnValue=''}};window.addEventListener('pagehide',stop);
+status();album();restore();
+</script></html>
